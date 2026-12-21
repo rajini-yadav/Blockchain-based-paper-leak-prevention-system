@@ -320,6 +320,11 @@ contract ExamPaper {
         requirePaperExists(_paperId);
 
         Paper storage paper = papers[_paperId];
+        
+        require(
+        !released[_paperId],
+        "Paper already released"
+        );
 
         require(
             paper.examiner == msg.sender,
@@ -352,6 +357,7 @@ contract ExamPaper {
         // Invalidate previous approvals and rejections
         approvalCount[_paperId] = 0;
         rejectionCount[_paperId] = 0;
+        releaseTime[_paperId] = 0;
 
         emit PaperModified(
             _paperId,
@@ -360,4 +366,157 @@ contract ExamPaper {
             _newCID
         );
     }
+
+// FEATURE 4: TIME-LOCKED RELEASE
+
+mapping(address => bool) public releaseOfficers;
+
+mapping(uint256 => uint256) public releaseTime;
+
+mapping(uint256 => bool) public released;
+
+// Events
+event ReleaseOfficerAdded(address indexed officer);
+
+event PaperScheduled(
+    uint256 indexed paperId,
+    uint256 version,
+    uint256 scheduledTime
+);
+
+event PaperReleased(
+    uint256 indexed paperId,
+    uint256 version,
+    address indexed officer,
+    uint256 releasedAt
+);
+
+// Authorize an exam officer
+function addReleaseOfficer(address _officer)
+    external onlyAdmin
+{
+    require(
+        _officer != address(0),
+        "Invalid officer address"
+    );
+
+    require(
+        !releaseOfficers[_officer],
+        "Officer already authorized"
+    );
+
+    releaseOfficers[_officer] = true;
+
+    emit ReleaseOfficerAdded(_officer);
+}
+
+// Restrict release permission
+modifier onlyReleaseOfficer() {
+    require(
+        releaseOfficers[msg.sender],
+        "Only release officer allowed"
+    );
+    _;
+}
+
+// Schedule an approved paper
+function scheduleRelease(
+    uint256 _paperId,
+    uint256 _expectedVersion,
+    uint256 _releaseTime
+) external onlyAdmin {
+
+    requirePaperExists(_paperId);
+
+    require(
+        papers[_paperId].version == _expectedVersion,
+        "Incorrect paper version"
+    );
+
+    require(
+        !released[_paperId],
+        "Paper already released"
+    );
+
+    require(
+        approvalCount[_paperId] >= REQUIRED_APPROVALS,
+        "Paper not approved"
+    );
+
+    require(
+        releaseTime[_paperId] == 0,
+        "Paper already scheduled"
+    );
+
+    require(
+        _releaseTime > block.timestamp,
+        "Release time must be in future"
+    );
+
+    releaseTime[_paperId] = _releaseTime;
+
+    emit PaperScheduled(
+        _paperId,
+        _expectedVersion,
+        _releaseTime
+    );
+}
+
+// Release a question paper
+function releasePaper(
+    uint256 _paperId,
+    uint256 _expectedVersion
+) external onlyReleaseOfficer {
+
+    requirePaperExists(_paperId);
+
+    require(
+        papers[_paperId].version == _expectedVersion,
+        "Incorrect paper version"
+    );
+
+    require(
+        !released[_paperId],
+        "Paper already released"
+    );
+
+    require(
+        approvalCount[_paperId] >= REQUIRED_APPROVALS,
+        "Paper not approved"
+    );
+
+    require(
+        releaseTime[_paperId] != 0,
+        "Paper not scheduled"
+    );
+
+    require(
+        block.timestamp >= releaseTime[_paperId],
+        "Release time not reached"
+    );
+
+    released[_paperId] = true;
+
+    emit PaperReleased(
+        _paperId,
+        _expectedVersion,
+        msg.sender,
+        block.timestamp
+    );
+}
+
+// Check whether a paper is ready for release
+function isReleaseReady(uint256 _paperId)
+    external view returns (bool)
+{
+    requirePaperExists(_paperId);
+
+    return (
+        !released[_paperId] &&
+        approvalCount[_paperId] >= REQUIRED_APPROVALS &&
+        releaseTime[_paperId] != 0 &&
+        block.timestamp >= releaseTime[_paperId]
+    );
+}
+
 }
