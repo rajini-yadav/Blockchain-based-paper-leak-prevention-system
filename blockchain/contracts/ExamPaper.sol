@@ -538,5 +538,38 @@ function verifyHash(
         == _calculatedHash;
 }
 
+// FEATURE 6: AUDIT TRAIL AND ACCESS LOGGING
+
+event PaperAccessRequested(
+    uint256 indexed paperId,
+    uint256 indexed version,
+    address indexed officer
+);
+
+// Request access to a released question paper
+function requestPaperAccess(
+    uint256 _paperId,
+    uint256 _expectedVersion
+) external onlyReleaseOfficer {
+
+    requirePaperExists(_paperId);
+
+    require(
+        papers[_paperId].version == _expectedVersion,
+        "Incorrect paper version"
+    );
+
+    require(
+        released[_paperId],
+        "Paper not released"
+    );
+
+    emit PaperAccessRequested(
+        _paperId,
+        _expectedVersion,
+        msg.sender
+    );
+}
+
 
 }
