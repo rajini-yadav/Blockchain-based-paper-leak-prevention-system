@@ -1,0 +1,742 @@
+[
+  {
+    "type": "constructor",
+    "stateMutability": "undefined",
+    "payable": false,
+    "inputs": []
+  },
+  {
+    "type": "event",
+    "anonymous": false,
+    "name": "ApprovalCast",
+    "inputs": [
+      {
+        "type": "uint256",
+        "name": "paperId",
+        "indexed": true
+      },
+      {
+        "type": "address",
+        "name": "member",
+        "indexed": true
+      },
+      {
+        "type": "uint256",
+        "name": "totalApprovals",
+        "indexed": false
+      }
+    ]
+  },
+  {
+    "type": "event",
+    "anonymous": false,
+    "name": "CommitteeConfigured",
+    "inputs": [
+      {
+        "type": "address[3]",
+        "name": "members"
+      }
+    ]
+  },
+  {
+    "type": "event",
+    "anonymous": false,
+    "name": "ExaminerAdded",
+    "inputs": [
+      {
+        "type": "address",
+        "name": "examiner",
+        "indexed": true
+      }
+    ]
+  },
+  {
+    "type": "event",
+    "anonymous": false,
+    "name": "PaperAccessRequested",
+    "inputs": [
+      {
+        "type": "uint256",
+        "name": "paperId",
+        "indexed": true
+      },
+      {
+        "type": "uint256",
+        "name": "version",
+        "indexed": true
+      },
+      {
+        "type": "address",
+        "name": "officer",
+        "indexed": true
+      }
+    ]
+  },
+  {
+    "type": "event",
+    "anonymous": false,
+    "name": "PaperApproved",
+    "inputs": [
+      {
+        "type": "uint256",
+        "name": "paperId",
+        "indexed": true
+      }
+    ]
+  },
+  {
+    "type": "event",
+    "anonymous": false,
+    "name": "PaperModified",
+    "inputs": [
+      {
+        "type": "uint256",
+        "name": "paperId",
+        "indexed": true
+      },
+      {
+        "type": "uint256",
+        "name": "version",
+        "indexed": false
+      },
+      {
+        "type": "bytes32",
+        "name": "newHash",
+        "indexed": false
+      },
+      {
+        "type": "string",
+        "name": "newCID",
+        "indexed": false
+      }
+    ]
+  },
+  {
+    "type": "event",
+    "anonymous": false,
+    "name": "PaperRejected",
+    "inputs": [
+      {
+        "type": "uint256",
+        "name": "paperId",
+        "indexed": true
+      }
+    ]
+  },
+  {
+    "type": "event",
+    "anonymous": false,
+    "name": "PaperReleased",
+    "inputs": [
+      {
+        "type": "uint256",
+        "name": "paperId",
+        "indexed": true
+      },
+      {
+        "type": "uint256",
+        "name": "version",
+        "indexed": false
+      },
+      {
+        "type": "address",
+        "name": "officer",
+        "indexed": true
+      },
+      {
+        "type": "uint256",
+        "name": "releasedAt",
+        "indexed": false
+      }
+    ]
+  },
+  {
+    "type": "event",
+    "anonymous": false,
+    "name": "PaperScheduled",
+    "inputs": [
+      {
+        "type": "uint256",
+        "name": "paperId",
+        "indexed": true
+      },
+      {
+        "type": "uint256",
+        "name": "version",
+        "indexed": false
+      },
+      {
+        "type": "uint256",
+        "name": "scheduledTime",
+        "indexed": false
+      }
+    ]
+  },
+  {
+    "type": "event",
+    "anonymous": false,
+    "name": "PaperSubmitted",
+    "inputs": [
+      {
+        "type": "uint256",
+        "name": "paperId",
+        "indexed": true
+      },
+      {
+        "type": "address",
+        "name": "examiner",
+        "indexed": true
+      },
+      {
+        "type": "bytes32",
+        "name": "paperHash",
+        "indexed": false
+      }
+    ]
+  },
+  {
+    "type": "event",
+    "anonymous": false,
+    "name": "RejectionCast",
+    "inputs": [
+      {
+        "type": "uint256",
+        "name": "paperId",
+        "indexed": true
+      },
+      {
+        "type": "address",
+        "name": "member",
+        "indexed": true
+      },
+      {
+        "type": "uint256",
+        "name": "totalRejections",
+        "indexed": false
+      }
+    ]
+  },
+  {
+    "type": "event",
+    "anonymous": false,
+    "name": "ReleaseOfficerAdded",
+    "inputs": [
+      {
+        "type": "address",
+        "name": "officer",
+        "indexed": true
+      }
+    ]
+  },
+  {
+    "type": "function",
+    "name": "REQUIRED_APPROVALS",
+    "constant": true,
+    "stateMutability": "view",
+    "payable": false,
+    "inputs": [],
+    "outputs": [
+      {
+        "type": "uint256",
+        "name": ""
+      }
+    ]
+  },
+  {
+    "type": "function",
+    "name": "addExaminer",
+    "constant": false,
+    "payable": false,
+    "inputs": [
+      {
+        "type": "address",
+        "name": "_examiner"
+      }
+    ],
+    "outputs": []
+  },
+  {
+    "type": "function",
+    "name": "addReleaseOfficer",
+    "constant": false,
+    "payable": false,
+    "inputs": [
+      {
+        "type": "address",
+        "name": "_officer"
+      }
+    ],
+    "outputs": []
+  },
+  {
+    "type": "function",
+    "name": "admin",
+    "constant": true,
+    "stateMutability": "view",
+    "payable": false,
+    "inputs": [],
+    "outputs": [
+      {
+        "type": "address",
+        "name": ""
+      }
+    ]
+  },
+  {
+    "type": "function",
+    "name": "approvalCount",
+    "constant": true,
+    "stateMutability": "view",
+    "payable": false,
+    "inputs": [
+      {
+        "type": "uint256",
+        "name": ""
+      }
+    ],
+    "outputs": [
+      {
+        "type": "uint256",
+        "name": ""
+      }
+    ]
+  },
+  {
+    "type": "function",
+    "name": "approvePaper",
+    "constant": false,
+    "payable": false,
+    "inputs": [
+      {
+        "type": "uint256",
+        "name": "_paperId"
+      },
+      {
+        "type": "uint256",
+        "name": "_expectedVersion"
+      }
+    ],
+    "outputs": []
+  },
+  {
+    "type": "function",
+    "name": "committeeConfigured",
+    "constant": true,
+    "stateMutability": "view",
+    "payable": false,
+    "inputs": [],
+    "outputs": [
+      {
+        "type": "bool",
+        "name": ""
+      }
+    ]
+  },
+  {
+    "type": "function",
+    "name": "committeeMembers",
+    "constant": true,
+    "stateMutability": "view",
+    "payable": false,
+    "inputs": [
+      {
+        "type": "address",
+        "name": ""
+      }
+    ],
+    "outputs": [
+      {
+        "type": "bool",
+        "name": ""
+      }
+    ]
+  },
+  {
+    "type": "function",
+    "name": "configureCommittee",
+    "constant": false,
+    "payable": false,
+    "inputs": [
+      {
+        "type": "address[3]",
+        "name": "_members"
+      }
+    ],
+    "outputs": []
+  },
+  {
+    "type": "function",
+    "name": "examiners",
+    "constant": true,
+    "stateMutability": "view",
+    "payable": false,
+    "inputs": [
+      {
+        "type": "address",
+        "name": ""
+      }
+    ],
+    "outputs": [
+      {
+        "type": "bool",
+        "name": ""
+      }
+    ]
+  },
+  {
+    "type": "function",
+    "name": "getPaper",
+    "constant": true,
+    "stateMutability": "view",
+    "payable": false,
+    "inputs": [
+      {
+        "type": "uint256",
+        "name": "_paperId"
+      }
+    ],
+    "outputs": [
+      {
+        "type": "tuple",
+        "name": "",
+        "components": [
+          {
+            "type": "uint256",
+            "name": "paperId"
+          },
+          {
+            "type": "address",
+            "name": "examiner"
+          },
+          {
+            "type": "bytes32",
+            "name": "paperHash"
+          },
+          {
+            "type": "string",
+            "name": "ipfsCID"
+          },
+          {
+            "type": "uint256",
+            "name": "submittedAt"
+          },
+          {
+            "type": "uint256",
+            "name": "version"
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "type": "function",
+    "name": "hasVoted",
+    "constant": true,
+    "stateMutability": "view",
+    "payable": false,
+    "inputs": [
+      {
+        "type": "uint256",
+        "name": "_paperId"
+      },
+      {
+        "type": "address",
+        "name": "_member"
+      }
+    ],
+    "outputs": [
+      {
+        "type": "bool",
+        "name": ""
+      }
+    ]
+  },
+  {
+    "type": "function",
+    "name": "isApproved",
+    "constant": true,
+    "stateMutability": "view",
+    "payable": false,
+    "inputs": [
+      {
+        "type": "uint256",
+        "name": "_paperId"
+      }
+    ],
+    "outputs": [
+      {
+        "type": "bool",
+        "name": ""
+      }
+    ]
+  },
+  {
+    "type": "function",
+    "name": "isRejected",
+    "constant": true,
+    "stateMutability": "view",
+    "payable": false,
+    "inputs": [
+      {
+        "type": "uint256",
+        "name": "_paperId"
+      }
+    ],
+    "outputs": [
+      {
+        "type": "bool",
+        "name": ""
+      }
+    ]
+  },
+  {
+    "type": "function",
+    "name": "isReleaseReady",
+    "constant": true,
+    "stateMutability": "view",
+    "payable": false,
+    "inputs": [
+      {
+        "type": "uint256",
+        "name": "_paperId"
+      }
+    ],
+    "outputs": [
+      {
+        "type": "bool",
+        "name": ""
+      }
+    ]
+  },
+  {
+    "type": "function",
+    "name": "modifyPaper",
+    "constant": false,
+    "payable": false,
+    "inputs": [
+      {
+        "type": "uint256",
+        "name": "_paperId"
+      },
+      {
+        "type": "uint256",
+        "name": "_expectedVersion"
+      },
+      {
+        "type": "bytes32",
+        "name": "_newHash"
+      },
+      {
+        "type": "string",
+        "name": "_newCID"
+      }
+    ],
+    "outputs": []
+  },
+  {
+    "type": "function",
+    "name": "paperCount",
+    "constant": true,
+    "stateMutability": "view",
+    "payable": false,
+    "inputs": [],
+    "outputs": [
+      {
+        "type": "uint256",
+        "name": ""
+      }
+    ]
+  },
+  {
+    "type": "function",
+    "name": "rejectPaper",
+    "constant": false,
+    "payable": false,
+    "inputs": [
+      {
+        "type": "uint256",
+        "name": "_paperId"
+      },
+      {
+        "type": "uint256",
+        "name": "_expectedVersion"
+      }
+    ],
+    "outputs": []
+  },
+  {
+    "type": "function",
+    "name": "rejectionCount",
+    "constant": true,
+    "stateMutability": "view",
+    "payable": false,
+    "inputs": [
+      {
+        "type": "uint256",
+        "name": ""
+      }
+    ],
+    "outputs": [
+      {
+        "type": "uint256",
+        "name": ""
+      }
+    ]
+  },
+  {
+    "type": "function",
+    "name": "releaseOfficers",
+    "constant": true,
+    "stateMutability": "view",
+    "payable": false,
+    "inputs": [
+      {
+        "type": "address",
+        "name": ""
+      }
+    ],
+    "outputs": [
+      {
+        "type": "bool",
+        "name": ""
+      }
+    ]
+  },
+  {
+    "type": "function",
+    "name": "releasePaper",
+    "constant": false,
+    "payable": false,
+    "inputs": [
+      {
+        "type": "uint256",
+        "name": "_paperId"
+      },
+      {
+        "type": "uint256",
+        "name": "_expectedVersion"
+      }
+    ],
+    "outputs": []
+  },
+  {
+    "type": "function",
+    "name": "releaseTime",
+    "constant": true,
+    "stateMutability": "view",
+    "payable": false,
+    "inputs": [
+      {
+        "type": "uint256",
+        "name": ""
+      }
+    ],
+    "outputs": [
+      {
+        "type": "uint256",
+        "name": ""
+      }
+    ]
+  },
+  {
+    "type": "function",
+    "name": "released",
+    "constant": true,
+    "stateMutability": "view",
+    "payable": false,
+    "inputs": [
+      {
+        "type": "uint256",
+        "name": ""
+      }
+    ],
+    "outputs": [
+      {
+        "type": "bool",
+        "name": ""
+      }
+    ]
+  },
+  {
+    "type": "function",
+    "name": "requestPaperAccess",
+    "constant": false,
+    "payable": false,
+    "inputs": [
+      {
+        "type": "uint256",
+        "name": "_paperId"
+      },
+      {
+        "type": "uint256",
+        "name": "_expectedVersion"
+      }
+    ],
+    "outputs": []
+  },
+  {
+    "type": "function",
+    "name": "scheduleRelease",
+    "constant": false,
+    "payable": false,
+    "inputs": [
+      {
+        "type": "uint256",
+        "name": "_paperId"
+      },
+      {
+        "type": "uint256",
+        "name": "_expectedVersion"
+      },
+      {
+        "type": "uint256",
+        "name": "_releaseTime"
+      }
+    ],
+    "outputs": []
+  },
+  {
+    "type": "function",
+    "name": "submitPaper",
+    "constant": false,
+    "payable": false,
+    "inputs": [
+      {
+        "type": "bytes32",
+        "name": "_paperHash"
+      },
+      {
+        "type": "string",
+        "name": "_ipfsCID"
+      }
+    ],
+    "outputs": []
+  },
+  {
+    "type": "function",
+    "name": "verifyHash",
+    "constant": true,
+    "stateMutability": "view",
+    "payable": false,
+    "inputs": [
+      {
+        "type": "uint256",
+        "name": "_paperId"
+      },
+      {
+        "type": "uint256",
+        "name": "_expectedVersion"
+      },
+      {
+        "type": "bytes32",
+        "name": "_calculatedHash"
+      }
+    ],
+    "outputs": [
+      {
+        "type": "bool",
+        "name": ""
+      }
+    ]
+  }
+]
