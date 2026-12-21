@@ -519,4 +519,24 @@ function isReleaseReady(uint256 _paperId)
     );
 }
 
+// FEATURE 5: SHA-256 INTEGRITY VERIFICATION
+
+function verifyHash(
+    uint256 _paperId,
+    uint256 _expectedVersion,
+    bytes32 _calculatedHash
+) external view returns (bool) {
+
+    requirePaperExists(_paperId);
+
+    require(
+        papers[_paperId].version == _expectedVersion,
+        "Incorrect paper version"
+    );
+
+    return papers[_paperId].paperHash
+        == _calculatedHash;
+}
+
+
 }
