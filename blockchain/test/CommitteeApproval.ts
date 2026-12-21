@@ -106,7 +106,7 @@ describe("Committee Approval", function () {
         await contract.configureCommittee(members);
 
         await expect(
-            contract.connect(stranger).approvePaper(1)
+            contract.connect(stranger).approvePaper(1,1)
         ).to.be.revertedWith(
             "Only committee member allowed"
         );
@@ -121,7 +121,7 @@ describe("Committee Approval", function () {
         await contract.configureCommittee(members);
 
         await expect(
-            contract.connect(member1).approvePaper(99)
+            contract.connect(member1).approvePaper(99,1)
         ).to.be.revertedWith("Paper does not exist");
     });
 
@@ -133,7 +133,7 @@ describe("Committee Approval", function () {
 
         await contract.configureCommittee(members);
 
-        await contract.connect(member1).approvePaper(1);
+        await contract.connect(member1).approvePaper(1,1);
 
         expect(await contract.approvalCount(1))
             .to.equal(1n);
@@ -155,10 +155,10 @@ describe("Committee Approval", function () {
 
         await contract.configureCommittee(members);
 
-        await contract.connect(member1).approvePaper(1);
+        await contract.connect(member1).approvePaper(1,1);
 
         await expect(
-            contract.connect(member2).approvePaper(1)
+            contract.connect(member2).approvePaper(1,1)
         ).to.emit(contract, "PaperApproved")
          .withArgs(1n);
 
@@ -169,7 +169,7 @@ describe("Committee Approval", function () {
             .to.equal(true);
 
         await expect(
-            contract.connect(member3).approvePaper(1)
+            contract.connect(member3).approvePaper(1,1)
         ).to.be.revertedWith("Paper already approved");
     });
 
@@ -181,10 +181,10 @@ describe("Committee Approval", function () {
 
         await contract.configureCommittee(members);
 
-        await contract.connect(member1).approvePaper(1);
+        await contract.connect(member1).approvePaper(1,1);
 
         await expect(
-            contract.connect(member1).approvePaper(1)
+            contract.connect(member1).approvePaper(1,1)
         ).to.be.revertedWith("Already voted");
 
         expect(await contract.approvalCount(1))
@@ -208,7 +208,7 @@ describe("Committee Approval", function () {
         ]);
 
         await expect(
-            contract.connect(examiner).approvePaper(1)
+            contract.connect(examiner).approvePaper(1,1)
         ).to.be.revertedWith("Cannot approve own paper");
     });
 

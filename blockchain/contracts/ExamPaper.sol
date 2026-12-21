@@ -4,26 +4,37 @@ pragma solidity ^0.8.39;
 
 contract ExamPaper {
 
-    // Administrator
     address public immutable admin;
 
-    // Authorized examiners
     mapping(address => bool) public examiners;
 
-    // Question paper structure
+    uint256 public constant REQUIRED_APPROVALS = 2;
+
+    bool public committeeConfigured;
+
+    mapping(address => bool) public committeeMembers;
+
+    // Question paper information
     struct Paper {
         uint256 paperId;
         address examiner;
         bytes32 paperHash;
         string ipfsCID;
         uint256 submittedAt;
+        uint256 version;
     }
 
-    // Total number of papers
     uint256 public paperCount;
 
-    // Store paper metadata
     mapping(uint256 => Paper) private papers;
+
+    mapping(uint256 => uint256) public approvalCount;
+
+    mapping(uint256 => uint256) public rejectionCount;
+
+    // Paper ID => Version => Committee member
+    mapping(uint256 => mapping(uint256 =>
+        mapping(address => bool))) private versionVotes;
 
     // Events
     event ExaminerAdded(address indexed examiner);
@@ -34,21 +45,41 @@ contract ExamPaper {
         bytes32 paperHash
     );
 
-    // Initialize administrator
+    event CommitteeConfigured(address[3] members);
+
+    event ApprovalCast(
+        uint256 indexed paperId,
+        address indexed member,
+        uint256 totalApprovals
+    );
+
+    event PaperApproved(uint256 indexed paperId);
+
+    event RejectionCast(
+        uint256 indexed paperId,
+        address indexed member,
+        uint256 totalRejections
+    );
+
+    event PaperRejected(uint256 indexed paperId);
+
+    event PaperModified(
+        uint256 indexed paperId,
+        uint256 version,
+        bytes32 newHash,
+        string newCID
+    );
+
     constructor() {
         admin = msg.sender;
     }
 
-    // Administrator permission
+    // Access control
     modifier onlyAdmin() {
-        require(
-            msg.sender == admin,
-            "Only admin allowed"
-        );
+        require(msg.sender == admin, "Only admin allowed");
         _;
     }
 
-    // Examiner permission
     modifier onlyExaminer() {
         require(
             examiners[msg.sender],
@@ -57,7 +88,16 @@ contract ExamPaper {
         _;
     }
 
-    // Authorize examiner
+    modifier onlyCommittee() {
+        require(
+            committeeMembers[msg.sender],
+            "Only committee member allowed"
+        );
+        _;
+    }
+
+    // FEATURE 1: EXAMINER AND PAPER SUBMISSION
+
     function addExaminer(address _examiner)
         public onlyAdmin
     {
@@ -76,7 +116,6 @@ contract ExamPaper {
         emit ExaminerAdded(_examiner);
     }
 
-    // Submit question paper metadata
     function submitPaper(
         bytes32 _paperHash,
         string calldata _ipfsCID
@@ -99,7 +138,8 @@ contract ExamPaper {
             examiner: msg.sender,
             paperHash: _paperHash,
             ipfsCID: _ipfsCID,
-            submittedAt: block.timestamp
+            submittedAt: block.timestamp,
+            version: 1
         });
 
         emit PaperSubmitted(
@@ -109,136 +149,215 @@ contract ExamPaper {
         );
     }
 
-    // Retrieve paper metadata
     function getPaper(uint256 _paperId)
         external view returns (Paper memory)
+    {
+        requirePaperExists(_paperId);
+
+        return papers[_paperId];
+    }
+
+    // FEATURE 2: COMMITTEE APPROVAL
+
+    function configureCommittee(
+        address[3] calldata _members
+    ) external onlyAdmin {
+
+        require(
+            !committeeConfigured,
+            "Committee already configured"
+        );
+
+        for (uint256 i = 0; i < 3; i++) {
+
+            require(
+                _members[i] != address(0),
+                "Invalid committee address"
+            );
+
+            require(
+                !committeeMembers[_members[i]],
+                "Duplicate committee member"
+            );
+
+            committeeMembers[_members[i]] = true;
+        }
+
+        committeeConfigured = true;
+
+        emit CommitteeConfigured(_members);
+    }
+
+    function requirePaperExists(uint256 _paperId)
+        internal view
     {
         require(
             _paperId > 0 && _paperId <= paperCount,
             "Paper does not exist"
         );
-
-        return papers[_paperId];
     }
 
+    function hasVoted(
+        uint256 _paperId,
+        address _member
+    ) public view returns (bool) {
 
-// FEATURE 2: COMMITTEE APPROVAL
+        return versionVotes[_paperId]
+            [papers[_paperId].version][_member];
+    }
 
-uint256 public constant REQUIRED_APPROVALS = 2;
+    // Common validation for approval and rejection
+    function validateVote(
+        uint256 _paperId,
+        uint256 _expectedVersion
+    ) internal view {
 
-bool public committeeConfigured;
-
-// Authorized committee members
-mapping(address => bool) public committeeMembers;
-
-// Number of approvals for each paper
-mapping(uint256 => uint256) public approvalCount;
-
-// Track individual votes
-mapping(uint256 => mapping(address => bool))
-    public hasVoted;
-
-// Committee events
-event CommitteeConfigured(address[3] members);
-
-event ApprovalCast(
-    uint256 indexed paperId,
-    address indexed member,
-    uint256 totalApprovals
-);
-
-event PaperApproved(uint256 indexed paperId);
-
-// Restrict access to committee members
-modifier onlyCommittee() {
-    require(
-        committeeMembers[msg.sender],
-        "Only committee member allowed"
-    );
-    _;
-}
-
-// Configure three committee members
-function configureCommittee(
-    address[3] calldata _members
-) external onlyAdmin {
-
-    require(
-        !committeeConfigured,
-        "Committee already configured"
-    );
-
-    for (uint256 i = 0; i < 3; i++) {
+        requirePaperExists(_paperId);
 
         require(
-            _members[i] != address(0),
-            "Invalid committee address"
+            papers[_paperId].version == _expectedVersion,
+            "Incorrect paper version"
         );
 
         require(
-            !committeeMembers[_members[i]],
-            "Duplicate committee member"
+            msg.sender != papers[_paperId].examiner,
+            "Cannot approve own paper"
         );
 
-        committeeMembers[_members[i]] = true;
+        require(
+            !hasVoted(_paperId, msg.sender),
+            "Already voted"
+        );
+
+        require(
+            approvalCount[_paperId] < REQUIRED_APPROVALS,
+            "Paper already approved"
+        );
+
+        require(
+            rejectionCount[_paperId] < REQUIRED_APPROVALS,
+            "Paper already rejected"
+        );
     }
 
-    committeeConfigured = true;
+    function approvePaper(
+        uint256 _paperId,
+        uint256 _expectedVersion
+    ) external onlyCommittee {
 
-    emit CommitteeConfigured(_members);
-}
+        validateVote(_paperId, _expectedVersion);
 
-// Approve a question paper
-function approvePaper(uint256 _paperId)
-    external onlyCommittee
-{
-    require(
-        _paperId > 0 && _paperId <= paperCount,
-        "Paper does not exist"
-    );
+        versionVotes[_paperId]
+            [_expectedVersion][msg.sender] = true;
 
-    require(
-        msg.sender != papers[_paperId].examiner,
-        "Cannot approve own paper"
-    );
+        approvalCount[_paperId]++;
 
-    require(
-        !hasVoted[_paperId][msg.sender],
-        "Already voted"
-    );
+        emit ApprovalCast(
+            _paperId,
+            msg.sender,
+            approvalCount[_paperId]
+        );
 
-    require(
-        approvalCount[_paperId] < REQUIRED_APPROVALS,
-        "Paper already approved"
-    );
-
-    hasVoted[_paperId][msg.sender] = true;
-
-    approvalCount[_paperId]++;
-
-    emit ApprovalCast(
-        _paperId,
-        msg.sender,
-        approvalCount[_paperId]
-    );
-
-    if (
-        approvalCount[_paperId] == REQUIRED_APPROVALS
-    ) {
-        emit PaperApproved(_paperId);
+        if (
+            approvalCount[_paperId] == REQUIRED_APPROVALS
+        ) {
+            emit PaperApproved(_paperId);
+        }
     }
-}
 
-// Check approval status
-function isApproved(uint256 _paperId)
-    external view returns (bool)
-{
-    require(
-        _paperId > 0 && _paperId <= paperCount,
-        "Paper does not exist"
-    );
+    function isApproved(uint256 _paperId)
+        external view returns (bool)
+    {
+        requirePaperExists(_paperId);
 
-    return approvalCount[_paperId]
-        >= REQUIRED_APPROVALS;
-}
+        return approvalCount[_paperId]
+            >= REQUIRED_APPROVALS;
+    }
+
+    // FEATURE 3: REJECTION AND MODIFICATION
+
+    function rejectPaper(
+        uint256 _paperId,
+        uint256 _expectedVersion
+    ) external onlyCommittee {
+
+        validateVote(_paperId, _expectedVersion);
+
+        versionVotes[_paperId]
+            [_expectedVersion][msg.sender] = true;
+
+        rejectionCount[_paperId]++;
+
+        emit RejectionCast(
+            _paperId,
+            msg.sender,
+            rejectionCount[_paperId]
+        );
+
+        if (
+            rejectionCount[_paperId] == REQUIRED_APPROVALS
+        ) {
+            emit PaperRejected(_paperId);
+        }
+    }
+
+    function isRejected(uint256 _paperId)
+        external view returns (bool)
+    {
+        requirePaperExists(_paperId);
+
+        return rejectionCount[_paperId]
+            >= REQUIRED_APPROVALS;
+    }
+
+    function modifyPaper(
+        uint256 _paperId,
+        uint256 _expectedVersion,
+        bytes32 _newHash,
+        string calldata _newCID
+    ) external onlyExaminer {
+
+        requirePaperExists(_paperId);
+
+        Paper storage paper = papers[_paperId];
+
+        require(
+            paper.examiner == msg.sender,
+            "Only original examiner allowed"
+        );
+
+        require(
+            paper.version == _expectedVersion,
+            "Incorrect paper version"
+        );
+
+        require(
+            _newHash != bytes32(0),
+            "Invalid hash"
+        );
+
+        require(
+            bytes(_newCID).length > 0,
+            "Invalid CID"
+        );
+
+        // Update paper metadata
+        paper.paperHash = _newHash;
+        paper.ipfsCID = _newCID;
+        paper.submittedAt = block.timestamp;
+
+        // Create a new version
+        paper.version++;
+
+        // Invalidate previous approvals and rejections
+        approvalCount[_paperId] = 0;
+        rejectionCount[_paperId] = 0;
+
+        emit PaperModified(
+            _paperId,
+            paper.version,
+            _newHash,
+            _newCID
+        );
+    }
 }
