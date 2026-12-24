@@ -300,3 +300,62 @@
     background: #2563eb;
     color: white;
 }
+.committee-vote {
+    min-width: 200px;
+}
+
+.vote-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.approve-button,
+.reject-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px 14px;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.approve-button {
+    background: #15803d;
+}
+
+.reject-button {
+    background: #dc2626;
+}
+
+.approve-button:hover {
+    background: #166534;
+}
+
+.reject-button:hover {
+    background: #b91c1c;
+}
+
+.approve-button:disabled,
+.reject-button:disabled {
+    opacity: 0.5;
+    cursor: wait;
+}
+
+.vote-count {
+    font-size: 12px;
+    line-height: 1.7;
+    color: #334155;
+    margin: 0 0 10px;
+}
+
+.vote-info {
+    color: #64748b;
+    font-size: 12px;
+    line-height: 1.5;
+}

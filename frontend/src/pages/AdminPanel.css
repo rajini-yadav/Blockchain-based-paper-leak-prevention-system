@@ -1,0 +1,134 @@
+.admin-panel {
+    margin-bottom: 30px;
+}
+
+.admin-panel > h2 {
+    font-size: 22px;
+    color: #0f172a;
+    margin-bottom: 20px;
+}
+
+.admin-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.admin-card {
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 24px;
+}
+
+.admin-card h3 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 15px;
+    color: #0f172a;
+    font-size: 18px;
+}
+
+.admin-card h3 svg {
+    color: #2563eb;
+    flex-shrink: 0;
+}
+
+.admin-card p {
+    font-size: 14px;
+    color: #64748b;
+    line-height: 1.6;
+    margin-bottom: 20px;
+}
+
+.admin-card label {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    font-size: 14px;
+    font-weight: 600;
+    color: #334155;
+}
+
+.admin-card input,
+.admin-card select {
+    width: 100%;
+    min-width: 0;
+    padding: 12px;
+    background: white;
+    color: #0f172a;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    font-size: 14px;
+}
+
+.admin-card input:focus,
+.admin-card select:focus {
+    outline: 2px solid #93c5fd;
+    border-color: #2563eb;
+}
+
+.admin-card button {
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 12px 18px;
+    font-weight: 600;
+    margin-top: 20px;
+    cursor: pointer;
+}
+
+.admin-card button:hover {
+    background: #1d4ed8;
+}
+
+.admin-card button:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.schedule-card {
+    margin-top: 20px;
+}
+
+.schedule-fields {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 20px;
+}
+
+.admin-success,
+.admin-error,
+.admin-notice {
+    padding: 14px;
+    border-radius: 8px;
+    margin: 15px 0;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+}
+
+.admin-success {
+    color: #166534;
+    background: #dcfce7;
+}
+
+.admin-error {
+    color: #b91c1c;
+    background: #fee2e2;
+}
+
+.admin-notice {
+    color: #1e40af;
+    background: #eff6ff;
+}
+
+@media (max-width: 850px) {
+
+    .admin-grid,
+    .schedule-fields {
+        grid-template-columns: 1fr;
+    }
+
+}
