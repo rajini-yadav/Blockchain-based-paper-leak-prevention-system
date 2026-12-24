@@ -1,0 +1,273 @@
+.dashboard-layout {
+    display: flex;
+    min-height: 100vh;
+    background: #f1f5f9;
+    color: #0f172a;
+    text-align: left;
+    font-family: Arial, sans-serif;
+}
+
+.dashboard-layout * {
+    box-sizing: border-box;
+}
+
+.dashboard-sidebar {
+    width: 255px;
+    flex-shrink: 0;
+    background: #14233c;
+    color: white;
+    padding: 25px 16px;
+    display: flex;
+    flex-direction: column;
+}
+
+.dashboard-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 45px;
+}
+
+.dashboard-brand svg {
+    color: #60a5fa;
+}
+
+.dashboard-brand h2 {
+    color: white;
+    font-size: 22px;
+    margin: 0;
+}
+
+.dashboard-brand small {
+    color: #94a3b8;
+    font-size: 11px;
+}
+
+.sidebar-label {
+    color: #94a3b8;
+    font-size: 11px;
+    letter-spacing: 1px;
+    margin: 0 10px 15px;
+}
+
+.sidebar-active {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px;
+    border-radius: 8px;
+    background: #2563eb;
+}
+
+.sidebar-user {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: #25354e;
+    padding: 16px;
+    border-radius: 10px;
+    margin-top: auto;
+}
+
+.sidebar-user p {
+    color: #94a3b8;
+    font-size: 12px;
+    margin: 6px 0 0;
+}
+
+.dashboard-main {
+    flex: 1;
+    min-width: 0;
+}
+
+.dashboard-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    background: white;
+    padding: 22px 30px;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.network-label {
+    background: #dcfce7;
+    color: #166534;
+    font-size: 12px;
+    padding: 8px 12px;
+    border-radius: 20px;
+}
+
+.dashboard-content {
+    padding: 30px;
+}
+
+.dashboard-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 30px;
+}
+
+.dashboard-heading h1 {
+    margin: 0 0 10px;
+    color: #0f172a;
+    font-size: 30px;
+}
+
+.dashboard-heading p {
+    color: #64748b;
+    font-size: 14px;
+}
+
+.refresh-button {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 16px;
+    border: none;
+    background: #2563eb;
+    color: white;
+    border-radius: 8px;
+    cursor: pointer;
+}
+
+.refresh-button:disabled {
+    opacity: 0.6;
+    cursor: wait;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 30px;
+}
+
+.stat-card {
+    background: white;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+    padding: 22px;
+}
+
+.stat-card svg {
+    color: #2563eb;
+}
+
+.stat-card p {
+    color: #64748b;
+    font-size: 14px;
+    margin: 12px 0;
+}
+
+.stat-card h2 {
+    font-size: 30px;
+    color: #0f172a;
+    margin: 0;
+}
+
+.papers-panel {
+    background: white;
+    padding: 25px;
+    border-radius: 12px;
+    border: 1px solid #e2e8f0;
+}
+
+.papers-panel h2 {
+    font-size: 20px;
+    margin: 0 0 24px;
+}
+
+.table-wrapper {
+    overflow-x: auto;
+}
+
+.papers-panel table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.papers-panel th {
+    background: #f1f5f9;
+    color: #64748b;
+    font-size: 13px;
+}
+
+.papers-panel th,
+.papers-panel td {
+    padding: 16px;
+    text-align: left;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.paper-status {
+    display: inline-block;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.paper-status.pending {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.paper-status.approved {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.paper-status.released {
+    background: #dbeafe;
+    color: #1d4ed8;
+}
+
+.paper-status.scheduled {
+    background: #ede9fe;
+    color: #6d28d9;
+}
+
+.paper-status.rejected {
+    background: #fee2e2;
+    color: #b91c1c;
+}
+
+.dashboard-error {
+    color: #b91c1c;
+}
+
+@media (max-width: 1000px) {
+    .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 650px) {
+    .dashboard-layout {
+        flex-direction: column;
+    }
+
+    .dashboard-sidebar {
+        width: 100%;
+    }
+
+    .dashboard-content {
+        padding: 15px;
+    }
+
+    .dashboard-heading {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .sidebar-user {
+        margin-top: 20px;
+    }
+
+    .dashboard-header {
+        flex-wrap: wrap;
+    }
+}
