@@ -4,15 +4,16 @@ import {
     ShieldCheck,
     LayoutDashboard,
     FileText,
+    FilePlus,
     Clock,
     CheckCircle,
     RefreshCw,
     Wallet
 } from 'lucide-react';
 
-import {
-    getDashboardPapers
-} from '../services/blockchain';
+import { getDashboardPapers } from '../services/blockchain';
+
+import CreatePaper from './CreatePaper';
 
 import './Dashboard.css';
 
@@ -23,7 +24,12 @@ function Dashboard({ account, roles }) {
     const [error, setError] = useState('');
     const [refresh, setRefresh] = useState(0);
 
+    const [activePage, setActivePage] =
+        useState('dashboard');
+
     const role = roles[0];
+
+    const isExaminer = roles.includes('Examiner');
 
     const descriptions = {
         Administrator:
@@ -44,18 +50,21 @@ function Dashboard({ account, roles }) {
         let active = true;
 
         getDashboardPapers(account, roles)
+
             .then(result => {
                 if (active) {
                     setPapers(result);
                     setError('');
                 }
             })
+
             .catch(err => {
                 if (active) {
                     setPapers([]);
                     setError(err.message);
                 }
             })
+
             .finally(() => {
                 if (active) {
                     setLoading(false);
@@ -74,15 +83,17 @@ function Dashboard({ account, roles }) {
     }
 
     const pending = papers.filter(
-        p => p.status === 'Pending'
+        paper => paper.status === 'Pending'
     ).length;
 
     const approved = papers.filter(
-        p => ['Approved', 'Scheduled'].includes(p.status)
+        paper => ['Approved', 'Scheduled'].includes(
+            paper.status
+        )
     ).length;
 
     const released = papers.filter(
-        p => p.status === 'Released'
+        paper => paper.status === 'Released'
     ).length;
 
     const stats = [
@@ -115,6 +126,7 @@ function Dashboard({ account, roles }) {
 
                 <div className="dashboard-brand">
                     <ShieldCheck size={32} />
+
                     <div>
                         <h2>ExamSecure</h2>
                         <small>Examination Portal</small>
@@ -125,20 +137,54 @@ function Dashboard({ account, roles }) {
                     WORKSPACE
                 </p>
 
-                <div className="sidebar-active">
+                <button
+                    className={
+                        'sidebar-nav ' +
+                        (activePage === 'dashboard'
+                            ? 'nav-selected'
+                            : '')
+                    }
+                    onClick={() => {
+                        setActivePage('dashboard');
+                        refreshDashboard();
+                    }}
+                >
                     <LayoutDashboard size={19} />
                     Dashboard
-                </div>
+                </button>
+
+                {isExaminer && (
+
+                    <button
+                        className={
+                            'sidebar-nav ' +
+                            (activePage === 'create-paper'
+                                ? 'nav-selected'
+                                : '')
+                        }
+                        onClick={() =>
+                            setActivePage('create-paper')
+                        }
+                    >
+                        <FilePlus size={19} />
+                        Create Question Paper
+                    </button>
+
+                )}
 
                 <div className="sidebar-user">
+
                     <Wallet size={22} />
+
                     <div>
                         <strong>{roles.join(', ')}</strong>
+
                         <p>
                             {account.slice(0, 6)}...
                             {account.slice(-4)}
                         </p>
                     </div>
+
                 </div>
 
             </aside>
@@ -146,125 +192,151 @@ function Dashboard({ account, roles }) {
             <main className="dashboard-main">
 
                 <header className="dashboard-header">
+
                     <span>Examination Management</span>
+
                     <span className="network-label">
                         ● Hardhat Local
                     </span>
+
                 </header>
 
-                <section className="dashboard-content">
+                {activePage === 'create-paper' &&
+                 isExaminer ? (
 
-                    <div className="dashboard-heading">
+                    <CreatePaper />
 
-                        <div>
-                            <h1>{role} Dashboard</h1>
-                            <p>{descriptions[role]}</p>
+                ) : (
+
+                    <section className="dashboard-content">
+
+                        <div className="dashboard-heading">
+
+                            <div>
+                                <h1>{role} Dashboard</h1>
+                                <p>{descriptions[role]}</p>
+                            </div>
+
+                            <button
+                                className="refresh-button"
+                                onClick={refreshDashboard}
+                                disabled={loading}
+                            >
+                                <RefreshCw size={17} />
+                                Refresh
+                            </button>
+
                         </div>
 
-                        <button
-                            className="refresh-button"
-                            onClick={refreshDashboard}
-                            disabled={loading}
-                        >
-                            <RefreshCw size={17} />
-                            Refresh
-                        </button>
+                        <div className="stats-grid">
 
-                    </div>
+                            {stats.map(stat => {
 
-                    <div className="stats-grid">
+                                const Icon = stat.icon;
 
-                        {stats.map(stat => {
+                                return (
+                                    <div
+                                        className="stat-card"
+                                        key={stat.title}
+                                    >
+                                        <Icon size={24} />
+                                        <p>{stat.title}</p>
 
-                            const Icon = stat.icon;
+                                        <h2>
+                                            {loading || error
+                                                ? '—'
+                                                : stat.value}
+                                        </h2>
+                                    </div>
+                                );
+                            })}
 
-                            return (
-                                <div
-                                    className="stat-card"
-                                    key={stat.title}
-                                >
-                                    <Icon size={24} />
-                                    <p>{stat.title}</p>
-                                    <h2>
-                                        {loading || error
-                                            ? '—'
-                                            : stat.value}
-                                    </h2>
-                                </div>
-                            );
-                        })}
+                        </div>
 
-                    </div>
+                        <section className="papers-panel">
 
-                    <section className="papers-panel">
+                            <h2>Recent Question Papers</h2>
 
-                        <h2>Recent Question Papers</h2>
+                            {loading && (
+                                <p>
+                                    Loading blockchain records...
+                                </p>
+                            )}
 
-                        {loading && (
-                            <p>Loading blockchain records...</p>
-                        )}
+                            {error && (
+                                <p className="dashboard-error">
+                                    {error}
+                                </p>
+                            )}
 
-                        {error && (
-                            <p className="dashboard-error">
-                                {error}
-                            </p>
-                        )}
+                            {!loading &&
+                             !error &&
+                             papers.length === 0 && (
+                                <p>No question papers found.</p>
+                            )}
 
-                        {!loading &&
-                         !error &&
-                         papers.length === 0 && (
-                            <p>No question papers found.</p>
-                        )}
+                            {!loading &&
+                             !error &&
+                             papers.length > 0 && (
 
-                        {!loading &&
-                         !error &&
-                         papers.length > 0 && (
+                                <div className="table-wrapper">
 
-                            <div className="table-wrapper">
+                                    <table>
 
-                                <table>
-                                    <thead>
-                                        <tr>
-                                            <th>Paper ID</th>
-                                            <th>Version</th>
-                                            <th>Approvals</th>
-                                            <th>Status</th>
-                                        </tr>
-                                    </thead>
-
-                                    <tbody>
-                                        {papers.map(paper => (
-                                            <tr key={paper.id}>
-                                                <td>
-                                                    #{paper.id}
-                                                </td>
-                                                <td>
-                                                    V{paper.version}
-                                                </td>
-                                                <td>
-                                                    {paper.approvals}/2
-                                                </td>
-                                                <td>
-                                                    <span
-                                                        className={
-                                                            'paper-status ' +
-                                                            paper.status.toLowerCase()
-                                                        }
-                                                    >
-                                                        {paper.status}
-                                                    </span>
-                                                </td>
+                                        <thead>
+                                            <tr>
+                                                <th>Paper ID</th>
+                                                <th>Version</th>
+                                                <th>Approvals</th>
+                                                <th>Status</th>
                                             </tr>
-                                        ))}
-                                    </tbody>
-                                </table>
+                                        </thead>
 
-                            </div>
-                        )}
+                                        <tbody>
+
+                                            {papers.map(paper => (
+
+                                                <tr key={paper.id}>
+
+                                                    <td>
+                                                        #{paper.id}
+                                                    </td>
+
+                                                    <td>
+                                                        V{paper.version}
+                                                    </td>
+
+                                                    <td>
+                                                        {paper.approvals}/2
+                                                    </td>
+
+                                                    <td>
+                                                        <span
+                                                            className={
+                                                                'paper-status ' +
+                                                                paper.status.toLowerCase()
+                                                            }
+                                                        >
+                                                            {paper.status}
+                                                        </span>
+                                                    </td>
+
+                                                </tr>
+                                            ))}
+
+                                        </tbody>
+
+                                    </table>
+
+                                </div>
+
+                            )}
+
+                        </section>
 
                     </section>
 
-                </section>
+                )}
 
             </main>
 
