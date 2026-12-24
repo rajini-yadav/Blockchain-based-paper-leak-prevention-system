@@ -1,5 +1,6 @@
 import AdminPanel from './AdminPanel';
 import { useState, useEffect } from 'react';
+import ReleasePanel from './ReleasePanel';
 
 import {
     ShieldCheck,
@@ -357,6 +358,14 @@ function Dashboard({ account, roles }) {
         papers={papers}
         onRefresh={refreshDashboard}
         loading={loading}
+    />
+)}
+{roles.includes('Release Officer') && (
+    <ReleasePanel
+        account={account}
+        papers={papers}
+        loading={loading}
+        onRefresh={refreshDashboard}
     />
 )}
 
