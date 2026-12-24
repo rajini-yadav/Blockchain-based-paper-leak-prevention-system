@@ -9,7 +9,12 @@ import {
     CheckCircle,
     XCircle,
     RefreshCw,
-    Wallet
+    Wallet,
+    Settings,
+    History,
+    CalendarClock,
+    Users,
+    LogOut
 } from 'lucide-react';
 
 import { getDashboardPapers } from '../services/blockchain';
@@ -23,7 +28,7 @@ import MyPapers from './MyPapers';
 
 import './Dashboard.css';
 
-function Dashboard({ account, roles }) {
+function Dashboard({ account, roles, onExit }) {
 
     const [papers, setPapers] = useState([]);
     const [loading, setLoading] = useState(true);
@@ -31,31 +36,12 @@ function Dashboard({ account, roles }) {
     const [refresh, setRefresh] = useState(0);
     const [activePage, setActivePage] = useState('dashboard');
 
-    // Identify user roles
-
     const role = roles[0];
 
     const isExaminer = roles.includes('Examiner');
-
     const isCommittee = roles.includes('Committee Member');
-
     const isAdmin = roles.includes('Administrator');
-
     const isOfficer = roles.includes('Release Officer');
-
-    const descriptions = {
-        Administrator:
-            'Monitor examination papers and release schedules.',
-
-        Examiner:
-            'Manage your question papers and approval status.',
-
-        'Committee Member':
-            'Monitor question papers and committee approvals.',
-
-        'Release Officer':
-            'Monitor scheduled and released examination papers.'
-    };
 
     // Retrieve blockchain records
 
@@ -91,32 +77,110 @@ function Dashboard({ account, roles }) {
 
     }, [account, roles, refresh]);
 
-    // Refresh dashboard
-
     function refreshDashboard() {
+
         setLoading(true);
+        setError('');
         setRefresh(value => value + 1);
+
     }
 
-    // Calculate statistics
+    // Dashboard navigation
 
-    const pending = papers.filter(
-        paper => paper.status === 'Pending'
-    ).length;
+    const menu = [
+        {
+            id: 'dashboard',
+            label: 'Dashboard',
+            icon: LayoutDashboard
+        }
+    ];
 
-    const approved = papers.filter(
-        paper => ['Approved', 'Scheduled'].includes(
-            paper.status
-        )
-    ).length;
+    if (isExaminer) {
 
-    const rejected = papers.filter(
-        paper => paper.status === 'Rejected'
-    ).length;
+        menu.push(
+            {
+                id: 'create-paper',
+                label: 'Create Question Paper',
+                icon: FilePlus
+            },
+            {
+                id: 'my-papers',
+                label: 'My Question Papers',
+                icon: FileText
+            }
+        );
+    }
 
-    const released = papers.filter(
-        paper => paper.status === 'Released'
-    ).length;
+    if (isAdmin) {
+
+        menu.push(
+            {
+                id: 'admin',
+                label: 'Manage Users & Schedule',
+                icon: Settings
+            },
+            {
+                id: 'audit',
+                label: 'Audit Trail',
+                icon: History
+            }
+        );
+    }
+
+    if (isCommittee) {
+
+        menu.push({
+            id: 'committee',
+            label: 'Committee Voting',
+            icon: Users
+        });
+    }
+
+    if (isOfficer) {
+
+        menu.push({
+            id: 'release',
+            label: 'Scheduled Releases',
+            icon: CalendarClock
+        });
+    }
+
+    function canLeavePage() {
+
+        if (activePage !== 'create-paper') {
+            return true;
+        }
+
+        return window.confirm(
+            'Leaving the editor will discard your temporary draft. Continue?'
+        );
+    }
+
+    function navigate(page) {
+
+        if (page === activePage) return;
+
+        if (!canLeavePage()) return;
+
+        setActivePage(page);
+
+        if (
+            ['dashboard', 'admin', 'committee', 'release']
+                .includes(page)
+        ) {
+            refreshDashboard();
+        }
+    }
+
+    function exitDashboard() {
+
+        if (canLeavePage()) {
+            onExit();
+        }
+
+    }
+
+    // Statistics
 
     const stats = [
         {
@@ -126,27 +190,187 @@ function Dashboard({ account, roles }) {
         },
         {
             title: 'Pending',
-            value: pending,
+            value: papers.filter(
+                p => p.status === 'Pending'
+            ).length,
             icon: Clock
         },
         {
             title: 'Approved / Scheduled',
-            value: approved,
+            value: papers.filter(
+                p => ['Approved', 'Scheduled'].includes(p.status)
+            ).length,
             icon: CheckCircle
         },
         {
             title: 'Rejected',
-            value: rejected,
+            value: papers.filter(
+                p => p.status === 'Rejected'
+            ).length,
             icon: XCircle
         },
         {
             title: 'Released',
-            value: released,
+            value: papers.filter(
+                p => p.status === 'Released'
+            ).length,
             icon: ShieldCheck
         }
     ];
 
-    // Render the selected page
+    // Reusable heading
+
+    function renderHeading(title, description) {
+
+        return (
+
+            <div className="dashboard-heading">
+
+                <div>
+
+                    <h1>{title}</h1>
+
+                    <p>{description}</p>
+
+                </div>
+
+                <button
+                    className="refresh-button"
+                    onClick={refreshDashboard}
+                    disabled={loading}
+                >
+                    <RefreshCw size={17} />
+                    Refresh
+                </button>
+
+            </div>
+
+        );
+    }
+
+    // Reusable paper table
+
+    function renderPaperTable(showVoting) {
+
+        return (
+
+            <section className="papers-panel">
+
+                <h2>
+
+                    {showVoting
+                        ? 'Committee Paper Records'
+                        : 'Recent Question Papers'}
+
+                </h2>
+
+                {loading && (
+                    <p>Loading blockchain records...</p>
+                )}
+
+                {error && (
+                    <p
+                        className="dashboard-error"
+                        role="alert"
+                    >
+                        {error}
+                    </p>
+                )}
+
+                {!loading &&
+                 !error &&
+                 papers.length === 0 && (
+
+                    <p>No question papers found.</p>
+
+                )}
+
+                {!loading &&
+                 !error &&
+                 papers.length > 0 && (
+
+                    <div className="table-wrapper">
+
+                        <table>
+
+                            <thead>
+
+                                <tr>
+
+                                    <th>Paper ID</th>
+                                    <th>Version</th>
+                                    <th>Approvals</th>
+                                    <th>Rejections</th>
+                                    <th>Status</th>
+
+                                    {showVoting && isCommittee && (
+                                        <th>Committee Actions</th>
+                                    )}
+
+                                </tr>
+
+                            </thead>
+
+                            <tbody>
+
+                                {papers.map(paper => (
+
+                                    <tr key={paper.id}>
+
+                                        <td>#{paper.id}</td>
+
+                                        <td>V{paper.version}</td>
+
+                                        <td>{paper.approvals}/2</td>
+
+                                        <td>{paper.rejections ?? '—'}/2</td>
+
+                                        <td>
+
+                                            <span
+                                                className={
+                                                    'paper-status ' +
+                                                    paper.status.toLowerCase()
+                                                }
+                                            >
+                                                {paper.status}
+                                            </span>
+
+                                        </td>
+
+                                        {showVoting && isCommittee && (
+
+                                            <td>
+
+                                                <CommitteeVote
+                                                    key={paper.version}
+                                                    paper={paper}
+                                                    account={account}
+                                                    onRefresh={refreshDashboard}
+                                                />
+
+                                            </td>
+
+                                        )}
+
+                                    </tr>
+
+                                ))}
+
+                            </tbody>
+
+                        </table>
+
+                    </div>
+
+                )}
+
+            </section>
+
+        );
+    }
+
+    // Display selected page
 
     function renderPage() {
 
@@ -158,31 +382,105 @@ function Dashboard({ account, roles }) {
             return <MyPapers account={account} />;
         }
 
+        if (activePage === 'admin' && isAdmin) {
+
+            return (
+
+                <section className="dashboard-content">
+
+                    {renderHeading(
+                        'Administrator Management',
+                        'Authorize users and schedule approved papers.'
+                    )}
+
+                    {error ? (
+                        <p className="dashboard-error">
+                            {error}
+                        </p>
+                    ) : (
+                        <AdminPanel
+                            account={account}
+                            papers={papers}
+                            loading={loading}
+                            onRefresh={refreshDashboard}
+                        />
+                    )}
+
+                </section>
+
+            );
+        }
+
+        if (activePage === 'audit' && isAdmin) {
+
+            return (
+
+                <section className="dashboard-content">
+
+                    <AuditTrail />
+
+                </section>
+
+            );
+        }
+
+        if (activePage === 'committee' && isCommittee) {
+
+            return (
+
+                <section className="dashboard-content">
+
+                    {renderHeading(
+                        'Committee Voting',
+                        'Approve or reject registered examination paper records.'
+                    )}
+
+                    {renderPaperTable(true)}
+
+                </section>
+
+            );
+        }
+
+        if (activePage === 'release' && isOfficer) {
+
+            return (
+
+                <section className="dashboard-content">
+
+                    {renderHeading(
+                        'Release Officer Operations',
+                        'Release papers after the scheduled examination time.'
+                    )}
+
+                    {error ? (
+                        <p className="dashboard-error">
+                            {error}
+                        </p>
+                    ) : (
+                        <ReleasePanel
+                            account={account}
+                            papers={papers}
+                            loading={loading}
+                            onRefresh={refreshDashboard}
+                        />
+                    )}
+
+                </section>
+
+            );
+        }
+
+        // Default dashboard overview
+
         return (
 
             <section className="dashboard-content">
 
-                {/* Dashboard heading */}
-
-                <div className="dashboard-heading">
-
-                    <div>
-                        <h1>{role} Dashboard</h1>
-                        <p>{descriptions[role]}</p>
-                    </div>
-
-                    <button
-                        className="refresh-button"
-                        onClick={refreshDashboard}
-                        disabled={loading}
-                    >
-                        <RefreshCw size={17} />
-                        Refresh
-                    </button>
-
-                </div>
-
-                {/* Statistics */}
+                {renderHeading(
+                    `${role} Dashboard`,
+                    'Monitor examination activities and paper status.'
+                )}
 
                 <div className="stats-grid">
 
@@ -196,6 +494,7 @@ function Dashboard({ account, roles }) {
                                 className="stat-card"
                                 key={stat.title}
                             >
+
                                 <Icon size={24} />
 
                                 <p>{stat.title}</p>
@@ -205,6 +504,7 @@ function Dashboard({ account, roles }) {
                                         ? '—'
                                         : stat.value}
                                 </h2>
+
                             </div>
 
                         );
@@ -213,164 +513,16 @@ function Dashboard({ account, roles }) {
 
                 </div>
 
-                {/* Administrator operations */}
-
-                {isAdmin && (
-                    <AdminPanel
-                        account={account}
-                        papers={papers}
-                        onRefresh={refreshDashboard}
-                        loading={loading}
-                    />
-                )}
-
-                {/* Release officer operations */}
-
-                {isOfficer && (
-                    <ReleasePanel
-                        account={account}
-                        papers={papers}
-                        loading={loading}
-                        onRefresh={refreshDashboard}
-                    />
-                )}
-
-                {/* Administrator audit trail */}
-
-                {isAdmin && (
-                    <AuditTrail />
-                )}
-
-                {/* Recent question papers */}
-
-                <section className="papers-panel">
-
-                    <h2>Recent Question Papers</h2>
-
-                    {loading && (
-                        <p>Loading blockchain records...</p>
-                    )}
-
-                    {error && (
-                        <p
-                            className="dashboard-error"
-                            role="alert"
-                        >
-                            {error}
-                        </p>
-                    )}
-
-                    {!loading &&
-                     !error &&
-                     papers.length === 0 && (
-                        <p>No question papers found.</p>
-                    )}
-
-                    {!loading &&
-                     !error &&
-                     papers.length > 0 && (
-
-                        <div className="table-wrapper">
-
-                            <table>
-
-                                <thead>
-
-                                    <tr>
-
-                                        <th>Paper ID</th>
-                                        <th>Version</th>
-                                        <th>Approvals</th>
-                                        <th>Rejections</th>
-                                        <th>Status</th>
-
-                                        {isCommittee && (
-                                            <th>
-                                                Committee Actions
-                                            </th>
-                                        )}
-
-                                    </tr>
-
-                                </thead>
-
-                                <tbody>
-
-                                    {papers.map(paper => (
-
-                                        <tr key={paper.id}>
-
-                                            <td>
-                                                #{paper.id}
-                                            </td>
-
-                                            <td>
-                                                V{paper.version}
-                                            </td>
-
-                                            <td>
-                                                {paper.approvals}/2
-                                            </td>
-
-                                            <td>
-                                                {paper.rejections ?? '—'}/2
-                                            </td>
-
-                                            <td>
-
-                                                <span
-                                                    className={
-                                                        'paper-status ' +
-                                                        paper.status.toLowerCase()
-                                                    }
-                                                >
-                                                    {paper.status}
-                                                </span>
-
-                                            </td>
-
-                                            {isCommittee && (
-
-                                                <td>
-
-                                                    <CommitteeVote
-                                                        paper={paper}
-                                                        account={account}
-                                                        onRefresh={
-                                                            refreshDashboard
-                                                        }
-                                                    />
-
-                                                </td>
-
-                                            )}
-
-                                        </tr>
-
-                                    ))}
-
-                                </tbody>
-
-                            </table>
-
-                        </div>
-
-                    )}
-
-                </section>
+                {renderPaperTable(false)}
 
             </section>
 
         );
     }
 
-    // Main dashboard layout
-
     return (
 
         <div className="dashboard-layout">
-
-            {/* Sidebar */}
 
             <aside className="dashboard-sidebar">
 
@@ -379,93 +531,51 @@ function Dashboard({ account, roles }) {
                     <ShieldCheck size={32} />
 
                     <div>
+
                         <h2>ExamSecure</h2>
+
                         <small>Examination Portal</small>
+
                     </div>
 
                 </div>
 
                 <p className="sidebar-label">
+
                     WORKSPACE
+
                 </p>
 
-                {/* Dashboard button */}
+                {menu.map(item => {
 
-                <button
+                    const Icon = item.icon;
 
-                    className={
-                        'sidebar-nav ' +
-                        (activePage === 'dashboard'
-                            ? 'nav-selected'
-                            : '')
-                    }
-
-                    onClick={() => {
-                        setActivePage('dashboard');
-                        refreshDashboard();
-                    }}
-
-                >
-
-                    <LayoutDashboard size={19} />
-
-                    Dashboard
-
-                </button>
-
-                {/* Examiner navigation */}
-
-                {isExaminer && (
-
-                    <>
+                    return (
 
                         <button
 
+                            key={item.id}
+
                             className={
                                 'sidebar-nav ' +
-                                (activePage === 'create-paper'
+                                (activePage === item.id
                                     ? 'nav-selected'
                                     : '')
                             }
 
-                            onClick={() =>
-                                setActivePage('create-paper')
-                            }
+                            onClick={() => navigate(item.id)}
 
                         >
 
-                            <FilePlus size={19} />
+                            <Icon size={19} />
 
-                            Create Question Paper
-
-                        </button>
-
-                        <button
-
-                            className={
-                                'sidebar-nav ' +
-                                (activePage === 'my-papers'
-                                    ? 'nav-selected'
-                                    : '')
-                            }
-
-                            onClick={() =>
-                                setActivePage('my-papers')
-                            }
-
-                        >
-
-                            <FileText size={19} />
-
-                            My Question Papers
+                            {item.label}
 
                         </button>
 
-                    </>
+                    );
 
-                )}
-
-                {/* Connected wallet */}
+                })}
 
                 <div className="sidebar-user">
 
@@ -477,27 +587,47 @@ function Dashboard({ account, roles }) {
                             {roles.join(', ')}
                         </strong>
 
-                        <p>
-                            {account.slice(0, 6)}...
+                        <p title={account}>
+
+                            {account.slice(0, 6)}
+                            ...
                             {account.slice(-4)}
+
                         </p>
 
                     </div>
 
                 </div>
 
-            </aside>
+                <button
+                    className="sidebar-nav home-exit-button"
+                    onClick={exitDashboard}
+                >
 
-            {/* Main content */}
+                    <LogOut size={19} />
+
+                    Return to Home
+
+                </button>
+
+            </aside>
 
             <main className="dashboard-main">
 
                 <header className="dashboard-header">
 
-                    <span>Examination Management</span>
+                    <span>
+
+                        {menu.find(
+                            item => item.id === activePage
+                        )?.label || 'Dashboard'}
+
+                    </span>
 
                     <span className="network-label">
+
                         ● Hardhat Local
+
                     </span>
 
                 </header>
