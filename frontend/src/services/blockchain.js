@@ -230,3 +230,81 @@ export async function voteOnPaper(
 
     return receipt.hash;
 }
+export async function getMyPapers(account) {
+
+    const contract = await getContract();
+
+    if (!await contract.examiners(account)) {
+        throw new Error('Only authorized examiners are allowed');
+    }
+
+    const total = await contract.paperCount();
+
+    const papers = [];
+
+    for (let id = total; id > 0n; id--) {
+
+        const paper = await contract.getPaper(id);
+
+        // Only retrieve papers belonging to this examiner
+
+        if (
+            paper.examiner.toLowerCase() !==
+            account.toLowerCase()
+        ) {
+            continue;
+        }
+
+        const [
+            approvals,
+            rejections,
+            approved,
+            rejected,
+            released,
+            releaseTime
+        ] = await Promise.all([
+
+            contract.approvalCount(id),
+            contract.rejectionCount(id),
+            contract.isApproved(id),
+            contract.isRejected(id),
+            contract.released(id),
+            contract.releaseTime(id)
+
+        ]);
+
+        let status = 'Pending';
+
+        if (released) {
+            status = 'Released';
+        } else if (rejected) {
+            status = 'Rejected';
+        } else if (releaseTime > 0n) {
+            status = 'Scheduled';
+        } else if (approved) {
+            status = 'Approved';
+        }
+
+        papers.push({
+
+            id: id.toString(),
+
+            version: paper.version.toString(),
+
+            examiner: paper.examiner,
+
+            submittedAt: Number(paper.submittedAt),
+
+            releaseTime: Number(releaseTime),
+
+            approvals: Number(approvals),
+
+            rejections: Number(rejections),
+
+            status
+
+        });
+    }
+
+    return papers;
+}
