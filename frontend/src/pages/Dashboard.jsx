@@ -1,6 +1,7 @@
 import AdminPanel from './AdminPanel';
 import { useState, useEffect } from 'react';
 import ReleasePanel from './ReleasePanel';
+import AuditTrail from './AuditTrail';
 
 import {
     ShieldCheck,
@@ -367,6 +368,10 @@ function Dashboard({ account, roles }) {
         loading={loading}
         onRefresh={refreshDashboard}
     />
+)}
+
+{roles.includes('Administrator') && (
+    <AuditTrail />
 )}
 
 <section className="papers-panel">

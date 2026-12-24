@@ -1,0 +1,141 @@
+.audit-panel {
+    background: white;
+    padding: 25px;
+    margin-bottom: 30px;
+    border: 1px solid #e2e8f0;
+    border-radius: 12px;
+}
+
+.audit-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    margin-bottom: 25px;
+}
+
+.audit-heading h2 {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 22px;
+    margin: 0;
+    color: #0f172a;
+}
+
+.audit-heading h2 svg {
+    color: #2563eb;
+}
+
+.audit-heading p {
+    color: #64748b;
+    font-size: 14px;
+    margin-top: 10px;
+}
+
+.audit-search {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px;
+    border: 1px solid #cbd5e1;
+    border-radius: 8px;
+    color: #64748b;
+    margin-bottom: 20px;
+}
+
+.audit-search input {
+    width: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: #0f172a;
+    font-size: 14px;
+}
+
+.audit-search:focus-within {
+    outline: 2px solid #93c5fd;
+}
+
+.audit-count {
+    color: #64748b;
+    font-size: 13px;
+    margin-bottom: 20px;
+}
+
+.audit-table-wrapper {
+    width: 100%;
+    overflow-x: auto;
+}
+
+.audit-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 850px;
+}
+
+.audit-table th {
+    background: #f1f5f9;
+    color: #475569;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.audit-table th,
+.audit-table td {
+    text-align: left;
+    padding: 15px;
+    border-bottom: 1px solid #e2e8f0;
+    vertical-align: top;
+}
+
+.audit-table td {
+    font-size: 13px;
+    color: #334155;
+}
+
+.audit-table tr:hover td {
+    background: #f8fafc;
+}
+
+.audit-event {
+    display: inline-block;
+    padding: 7px 10px;
+    border-radius: 6px;
+    background: #eff6ff;
+    color: #1d4ed8;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.audit-address {
+    font-family: monospace;
+    color: #2563eb;
+    cursor: help;
+}
+
+.audit-details {
+    max-width: 250px;
+    overflow-wrap: anywhere;
+    line-height: 1.6;
+}
+
+.audit-block {
+    display: block;
+    color: #64748b;
+    margin-top: 8px;
+    font-size: 11px;
+}
+
+@media (max-width: 650px) {
+
+    .audit-panel {
+        padding: 15px;
+    }
+
+    .audit-heading {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+}
